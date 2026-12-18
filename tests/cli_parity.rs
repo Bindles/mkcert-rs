@@ -55,6 +55,19 @@ fn normalize_newlines(s: &str) -> String {
 }
 
 /// Replace the "It will expire on ..." date with a placeholder.
+fn strip_install_notes(s: &str) -> String {
+    s.lines()
+        .filter(|line| {
+            !line.starts_with("Note: the local CA is not installed in the ")
+                && !line.starts_with(
+                    "Run \"mkcert -install\" for certificates to be trusted automatically",
+                )
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + if s.ends_with('\n') { "\n" } else { "" }
+}
+
 fn normalize_dates(s: &str) -> String {
     s.lines()
         .map(|line| {
@@ -96,7 +109,11 @@ fn check_golden(name: &str, args: &[&str], normalize_date: bool) {
     let want_stderr = read_golden(name, "stderr");
     assert_eq!(got_stdout, want_stdout, "{name}: stdout");
     if normalize_date {
-        assert_eq!(normalize_dates(&got_stderr), want_stderr, "{name}: stderr");
+        assert_eq!(
+            strip_install_notes(&normalize_dates(&got_stderr)),
+            strip_install_notes(&want_stderr),
+            "{name}: stderr"
+        );
     } else {
         assert_eq!(got_stderr, want_stderr, "{name}: stderr");
     }
