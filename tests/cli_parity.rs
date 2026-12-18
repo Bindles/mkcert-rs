@@ -45,7 +45,9 @@ impl Drop for TempDir {
 }
 
 fn read_golden(name: &str, ext: &str) -> String {
-    fs::read_to_string(golden_dir().join(format!("{name}.{ext}"))).unwrap()
+    fs::read_to_string(golden_dir().join(format!("{name}.{ext}")))
+        .unwrap()
+        .replace("\r\n", "\n")
 }
 
 fn normalize_newlines(s: &str) -> String {
