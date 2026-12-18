@@ -1,0 +1,15 @@
+Created a new local CA 💥
+
+Created a new certificate valid for the following names 📜
+ - "example.org"
+ - "localhost"
+ - "127.0.0.1"
+ - "*.example.it"
+ - "user@example.com"
+
+Reminder: X.509 wildcards only go one level deep, so this won't match a.b.example.it ℹ️
+
+The certificate is at "./example.org+4.pem" and the key at "./example.org+4-key.pem" ✅
+
+It will expire on <DATE> 🗓
+

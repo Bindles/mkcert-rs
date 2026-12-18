@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Fetch Go oracle
+        shell: bash
+        run: scripts/fetch-oracle.sh
+      - name: Test (unit + golden)
+        run: cargo test
+      - name: Parity (oracle-gated tests)
+        shell: bash
+        run: |
+          BIN="$GITHUB_WORKSPACE/oracle/mkcert"
+          [ -f "$BIN.exe" ] && BIN="$BIN.exe"
+          ORACLE_BIN="$BIN" cargo test --test parity_oracle
+      - name: Parity matrix (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ORACLE_BIN="$GITHUB_WORKSPACE/oracle/mkcert" scripts/run-parity.sh
+      - name: Release build
+        run: cargo build --release
+      - name: License check
+        uses: EmbarkStudios/cargo-deny-action@v2
